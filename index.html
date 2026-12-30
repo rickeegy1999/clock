@@ -20,21 +20,10 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
-nav{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-bottom:14px}
+nav{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-bottom:20px}
 nav button{flex:1;background:none;border:0;color:var(--mute);padding:10px;border-radius:9px;font:inherit;cursor:pointer}
 nav button[aria-selected=true]{background:var(--line);color:var(--text)}
 section{display:none}section.on{display:block}
-.subs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.subs button{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:18px;padding:6px 14px;color:var(--mute)}
-.subs button[aria-selected=true]{background:var(--line);color:var(--text);border-color:var(--mute)}
-.subs button.run::before{content:"● ";color:var(--ok)}
-.subs button.done::before{content:"● ";color:var(--danger)}
-.subs button.pinned{border-color:var(--accent)}
-.subs button.off{opacity:.55}
-.subs button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.subs button.drag{border-color:var(--accent);color:var(--text);transform:scale(1.08)}
-dialog{width:min(320px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px}
-dialog::backdrop{background:#0009}dialog input{width:100%}
 .big{font:300 clamp(48px,16vw,84px)/1 "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:18px 0 22px;letter-spacing:-.02em}
 .big small{font-size:.4em;color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
@@ -43,7 +32,7 @@ button{cursor:pointer}button:hover{border-color:var(--mute)}
 button.p{background:var(--accent);border-color:var(--accent);color:#08101f;font-weight:600}
 button.d{color:var(--danger)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hms{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px}
+.hms{display:flex;gap:8px;justify-content:center;align-items:center}
 .hms label{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mute);font-size:12px}
 .hms input{width:76px;text-align:center;font-size:22px}
 .adj{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:14px}
@@ -72,40 +61,41 @@ html.ringing .big,html.ringing .empty,html.ringing nav button[aria-selected=fals
 <main>
 <div id="ring" role="alert"><span id="ringMsg">Ringing</span><button id="stopRing">Stop</button></div>
 
-<nav role="tablist" id="main">
+<nav role="tablist">
 <button role="tab" data-t="timer" aria-selected="true">Timer</button>
 <button role="tab" data-t="sw" aria-selected="false">Stopwatch</button>
 <button role="tab" data-t="al" aria-selected="false">Alarms</button>
 </nav>
 
 <section id="timer" class="on">
-<div class="subs" id="tSubs"></div>
 <div class="hms" id="tIn">
-<label>Hours<input type="number" min="0" max="99" id="th"></label>
-<label>Minutes<input type="number" min="0" max="999" id="tm"></label>
-<label>Seconds<input type="number" min="0" max="999" id="ts"></label>
+<label>Hours<input type="number" min="0" max="99" value="0" id="th"></label>
+<label>Minutes<input type="number" min="0" max="999" value="5" id="tm"></label>
+<label>Seconds<input type="number" min="0" max="999" value="0" id="ts"></label>
 </div>
-<div class="big" id="tDisp"></div>
-<div class="row"><button class="p" id="tGo">Start</button><button id="tReset">Reset</button></div>
+<div class="big" id="tDisp">00:05:00</div>
+<div class="row">
+<button class="p" id="tGo">Start</button>
+<button id="tReset">Reset</button>
+</div>
 <div class="adj" data-for="timer"></div>
 </section>
 
 <section id="sw">
-<div class="subs" id="sSubs"></div>
-<div class="big" id="sDisp"></div>
-<div class="row"><button class="p" id="sGo">Start</button><button id="sLap">Lap</button><button id="sReset">Reset</button></div>
+<div class="big" id="sDisp">00:00:00<small>.0</small></div>
+<div class="row">
+<button class="p" id="sGo">Start</button>
+<button id="sLap" disabled>Lap</button>
+<button id="sReset">Reset</button>
+</div>
 <div class="adj" data-for="sw"></div>
 <ul class="laps" id="laps"></ul>
 </section>
 
 <section id="al">
-<div class="subs" id="aSubs"></div>
-<div class="row"><select id="fmt" aria-label="Time format"><option value="24">24-hour</option><option value="12">12-hour (AM/PM)</option></select></div>
+<div class="row"><button class="p" id="aAdd">Add alarm</button><select id="fmt" aria-label="Time format"><option value="24">24-hour</option><option value="12">12-hour (AM/PM)</option></select></div>
 <div id="aList"></div>
 </section>
-
-<dialog id="edit"><input id="eName" aria-label="Tab name" placeholder="Name">
-<div class="row"><button class="d" id="eDel">Delete</button><button class="p" id="eDone">Done</button></div></dialog>
 
 <div class="tools">
 <button id="ringNow">Ring now</button>
@@ -118,100 +108,10 @@ html.ringing .big,html.ringing .empty,html.ringing nav button[aria-selected=fals
 const $=s=>document.querySelector(s), UNIT={s:1000,m:60000,h:3600000};
 const pad=n=>String(n).padStart(2,"0");
 const hms=ms=>{const t=Math.floor(ms/1000);return pad(Math.floor(t/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60)};
-const tenth=ms=>Math.floor(ms%1000/100);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-/* ---------- saved state ---------- */
-const newTimer=n=>({id:uid(),name:"Timer "+n,set:300000,rem:300000,end:0,running:false,done:false});
-const newSw=n=>({id:uid(),name:"Stopwatch "+n,acc:0,start:0,running:false,laps:[],lastLap:0});
-const D=load("clock",{});
-let timers=D.timers||[newTimer(1)], sws=D.sws||[newSw(1)];
-let alarms=load("alarms",[]).map(a=>({...a,id:a.id||uid()}));
-const sel=D.sel||{};
-const save=()=>{try{
-  localStorage.setItem("clock",JSON.stringify({timers,sws,sel}));
-  localStorage.setItem("alarms",JSON.stringify(alarms));
-}catch(e){}};
-const cur=(list,k)=>list.find(x=>x.id===sel[k])||list[0];
-const T=()=>cur(timers,"timer"), S=()=>cur(sws,"sw"), A=()=>cur(sorted(),"al");
-
-/* ---------- long press: rename or drag to reorder ---------- */
-let drag=null,held=false,editing=null;
-const listOf=k=>k==="timer"?timers:k==="sw"?sws:alarms;
-function openEdit(k,id){
-  const x=listOf(k).find(i=>i.id===id);if(!x)return;
-  sel[k]=id;save();show(k);editing={k,x};
-  $("#eName").value=(k==="al"?x.label:x.name)||"";
-  $("#eDel").style.display=k==="al"?"none":"";
-  $("#edit").showModal();
-}
-function holdable(b,box,k){
-  b.oncontextmenu=e=>{e.preventDefault();if(!drag&&!held)openEdit(k,b.dataset.id)};
-  b.onpointerdown=e=>{
-    if(e.button)return;held=false;
-    let x0=e.clientX,y0=e.clientY,moved=false;
-    const timer=setTimeout(()=>{sel[k]=cur(listOf(k),k).id;drag=b;held=true;b.classList.add("drag")},500);
-    const move=ev=>{
-      const far=Math.hypot(ev.clientX-x0,ev.clientY-y0)>8;
-      if(!drag){if(far)end();return}
-      if(!far&&!moved)return;moved=true;
-      const o=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-id]");
-      if(o&&o!==b&&o.parentNode===box){
-        const after=b.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING;
-        box.insertBefore(b,after?o.nextSibling:o);
-      }
-    };
-    const end=ev=>{
-      clearTimeout(timer);
-      removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);
-      if(!drag)return;
-      drag=null;b.classList.remove("drag");
-      const ids=[...box.querySelectorAll("[data-id]")].map(n=>n.dataset.id);
-      listOf(k).sort((a,c)=>ids.indexOf(a.id)-ids.indexOf(c.id));save();show(k);
-      if(!moved&&ev.type==="pointerup")setTimeout(()=>openEdit(k,b.dataset.id));
-      setTimeout(()=>held=false,50);
-    };
-    addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end);
-  };
-}
-document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
-$("#eName").oninput=()=>{const {k,x}=editing;x[k==="al"?"label":"name"]=$("#eName").value;save();show(k)};
-$("#eName").onkeydown=e=>{if(e.key==="Enter")$("#edit").close()};
-$("#eDone").onclick=()=>$("#edit").close();
-$("#eDel").onclick=()=>{
-  const {k,x}=editing;if(!confirm("Delete "+(x.name||"this tab")+"?"))return;
-  if(x.done)stopRing();
-  const list=listOf(k);list.splice(list.indexOf(x),1);
-  if(!list.length)list.push(k==="timer"?newTimer(1):newSw(1));
-  $("#edit").close();save();show(k);
-};
-
-/* ---------- sub-tabs ---------- */
-function subs(box,list,k,label,cls,add,addText){
-  if(drag)return;
-  box.innerHTML="";
-  const on=cur(list,k);
-  list.forEach(x=>{
-    const b=document.createElement("button");
-    b.textContent=label(x);b.dataset.id=x.id;holdable(b,box,k);b.className=cls(x);b.setAttribute("aria-selected",x===on);
-    b.onclick=()=>{if(held)return;sel[k]=x.id;save();show(k)};
-    box.appendChild(b);
-  });
-  const p=document.createElement("button");p.textContent=addText;p.onclick=add;box.appendChild(p);
-}
-const state=x=>x.running?"run":x.done?"done":"";
-const nextN=(list,word)=>{let n=1;while(list.some(x=>x.name===word+" "+n))n++;return n};
-const tSubs=()=>subs($("#tSubs"),timers,"timer",x=>x.name||"Unnamed",state,()=>{const x=newTimer(nextN(timers,"Timer"));timers.push(x);sel.timer=x.id;save();show("timer")},"+ New");
-const sSubs=()=>subs($("#sSubs"),sws,"sw",x=>x.name||"Unnamed",state,()=>{const x=newSw(nextN(sws,"Stopwatch"));sws.push(x);sel.sw=x.id;save();show("sw")},"+ New");
-const aSubs=()=>subs($("#aSubs"),sorted(),"al",a=>a.label||fmtT(a.t),a=>(a.pin?"pinned ":"")+(a.on?"":"off"),addAlarm,"+ Add alarm");
-function show(k){
-  if(k==="timer"){const t=T(),s=t.set/1000;$("#th").value=Math.floor(s/3600);$("#tm").value=Math.floor(s%3600/60);$("#ts").value=s%60;tSubs();tDraw()}
-  else if(k==="sw"){sSubs();drawLaps();sDraw()}
-  else{aSubs();drawAlarm()}
-}
-document.querySelectorAll("#main button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#main button").forEach(x=>x.setAttribute("aria-selected",x===b));
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
 });
 
@@ -226,9 +126,8 @@ function startBeep(){
 }
 audio.addEventListener("error",()=>{$("#audioInfo").textContent="alarmclock.mp3 not found, using beep";if(ringing)startBeep()});
 function ring(msg){
-  if(ringing){$("#ringMsg").textContent+=", "+msg;return}
-  ringing=true;
-  $("#ringMsg").textContent=msg;$("#ring").classList.add("on");document.documentElement.classList.add("ringing");
+  if(ringing)return;ringing=true;
+  $("#ringMsg").textContent=msg||"Ringing";$("#ring").classList.add("on");document.documentElement.classList.add("ringing");
   audio.currentTime=0;
   const p=audio.play();if(p&&p.catch)p.catch(startBeep);
 }
@@ -240,108 +139,117 @@ $("#ringNow").onclick=()=>ringing?stopRing():ring("Ringing");
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);$("#audioInfo").textContent="Sound: "+f.name};
 
 /* ---------- shared adjust controls ---------- */
-document.querySelectorAll(".adj[data-for]").forEach(el=>el.innerHTML=`<span>Add or subtract time</span>
+document.querySelectorAll(".adj[data-for]").forEach(el=>el.innerHTML=adjHTML());
+function adjHTML(extra){return `<span>Add or subtract time</span>
 <select class="sign"><option value="1">Add</option><option value="-1">Subtract</option></select>
 <input type="number" class="num" min="0" value="1" aria-label="Amount">
 <select class="unit"><option value="s">seconds</option><option value="m" selected>minutes</option><option value="h">hours</option></select>
-<button class="apply">Apply</button>`);
+<button class="apply">Apply</button>`}
 function readAdj(el){return (+el.querySelector(".sign").value)*Math.max(0,+el.querySelector(".num").value||0)*UNIT[el.querySelector(".unit").value]}
 
-/* ---------- timers ---------- */
-const tLeft=(t=T())=>t.running?Math.max(0,t.end-Date.now()):t.rem;
+/* ---------- timer ---------- */
+const T={rem:300000,end:0,running:false,done:false};
+function tSetFromInputs(){T.rem=((+$("#th").value||0)*3600+(+$("#tm").value||0)*60+(+$("#ts").value||0))*1000;T.done=false;tDraw()}
+["th","tm","ts"].forEach(i=>$("#"+i).oninput=()=>{if(!T.running)tSetFromInputs()});
+const tLeft=()=>T.running?Math.max(0,T.end-Date.now()):T.rem;
 function tDraw(){
-  const t=T();
-  $("#tDisp").textContent=hms(Math.ceil(tLeft(t)/1000)*1000);
-  $("#tGo").textContent=t.running?"Pause":"Start";
-  $("#tIn").style.display=(t.running||t.done)?"none":"flex";
+  $("#tDisp").textContent=hms(Math.ceil(tLeft()/1000)*1000);
+  $("#tGo").textContent=T.running?"Pause":"Start";
+  $("#tIn").style.display=(T.running||T.done)?"none":"flex";
 }
-["th","tm","ts"].forEach(i=>$("#"+i).oninput=()=>{const t=T();if(t.running)return;t.set=t.rem=((+$("#th").value||0)*3600+(+$("#tm").value||0)*60+(+$("#ts").value||0))*1000;save();tDraw()});
 $("#tGo").onclick=()=>{
-  const t=T();
-  if(t.running){t.rem=tLeft(t);t.running=false}
-  else{if(t.done){stopRing();t.done=false}if(t.rem<=0)t.rem=t.set;if(t.rem<=0)return;t.end=Date.now()+t.rem;t.running=true}
-  save();tSubs();tDraw();
+  if(T.running){T.rem=tLeft();T.running=false}
+  else{if(T.done){stopRing();T.done=false}if(T.rem<=0){tSetFromInputs()}if(T.rem<=0)return;T.end=Date.now()+T.rem;T.running=true}
+  tDraw();
 };
-$("#tReset").onclick=()=>{const t=T();if(t.done)stopRing();t.running=t.done=false;t.rem=t.set;save();show("timer")};
-$('.adj[data-for="timer"] .apply').onclick=()=>{
-  const t=T(),d=readAdj($('.adj[data-for="timer"]'));
-  if(t.running)t.end+=d;else{t.rem=Math.max(0,t.rem+d);if(t.rem>0)t.done=false}
-  save();tSubs();tDraw();
+$("#tReset").onclick=()=>{T.running=false;stopRing();tSetFromInputs()};
+document.querySelector('.adj[data-for="timer"] .apply').onclick=()=>{
+  const d=readAdj(document.querySelector('.adj[data-for="timer"]'));
+  if(T.running)T.end+=d;else T.rem=Math.max(0,T.rem+d);
+  tDraw();
 };
 
-/* ---------- stopwatches ---------- */
-const sNow=(s=S())=>Math.max(0,s.running?s.acc+Date.now()-s.start:s.acc);
+/* ---------- stopwatch ---------- */
+const S={acc:0,start:0,running:false,laps:[],lastLap:0};
+const sNow=()=>Math.max(0,S.running?S.acc+Date.now()-S.start:S.acc);
 function sDraw(){
-  const s=S(),ms=sNow(s);$("#sDisp").innerHTML=hms(ms)+"<small>."+tenth(ms)+"</small>";
-  $("#sGo").textContent=s.running?"Pause":"Start";$("#sLap").disabled=!s.running;
+  const ms=sNow();$("#sDisp").innerHTML=hms(ms)+"<small>."+Math.floor(ms%1000/100)+"</small>";
+  $("#sGo").textContent=S.running?"Pause":"Start";$("#sLap").disabled=!S.running;
 }
-function drawLaps(){$("#laps").innerHTML=S().laps.map(l=>`<li><span>Lap ${l.n}</span><span>${hms(l.split)}.${tenth(l.split)}</span><span>${hms(l.total)}</span></li>`).join("")}
-$("#sGo").onclick=()=>{const s=S();if(s.running){s.acc=sNow(s);s.running=false}else{s.start=Date.now();s.running=true}save();sSubs();sDraw()};
-$("#sReset").onclick=()=>{Object.assign(S(),{acc:0,running:false,laps:[],lastLap:0});save();show("sw")};
-$("#sLap").onclick=()=>{const s=S(),t=sNow(s);s.laps.unshift({n:s.laps.length+1,split:t-s.lastLap,total:t});s.lastLap=t;save();drawLaps()};
-$('.adj[data-for="sw"] .apply').onclick=()=>{
-  const s=S(),d=readAdj($('.adj[data-for="sw"]'));
-  if(s.running){s.acc+=d;if(s.acc+Date.now()-s.start<0)s.acc=s.start-Date.now()}
-  else s.acc=Math.max(0,s.acc+d);
-  save();sDraw();
+$("#sGo").onclick=()=>{if(S.running){S.acc=sNow();S.running=false}else{S.start=Date.now();S.running=true}sDraw()};
+$("#sReset").onclick=()=>{S.acc=0;S.running=false;S.laps=[];S.lastLap=0;drawLaps();sDraw()};
+$("#sLap").onclick=()=>{const t=sNow();S.laps.unshift({n:S.laps.length+1,split:t-S.lastLap,total:t});S.lastLap=t;drawLaps()};
+function drawLaps(){$("#laps").innerHTML=S.laps.map(l=>`<li><span>Lap ${l.n}</span><span>${hms(l.split)}.${Math.floor(l.split%1000/100)}</span><span>${hms(l.total)}</span></li>`).join("")}
+document.querySelector('.adj[data-for="sw"] .apply').onclick=()=>{
+  const d=readAdj(document.querySelector('.adj[data-for="sw"]'));
+  if(S.running){S.acc+=d;if(S.acc+Date.now()-S.start<0)S.acc=S.start-Date.now()}
+  else S.acc=Math.max(0,S.acc+d);
+  sDraw();
 };
 
 /* ---------- alarms ---------- */
 let H12=false;try{H12=localStorage.getItem("fmt")==="12"}catch(e){}
-const tStr=t=>pad(Math.floor(t/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60);
 const fmtT=t=>{if(!H12)return tStr(t);const h=Math.floor(t/3600);return pad(h%12||12)+tStr(t).slice(2)+(h>=12?" PM":" AM")};
-function sorted(){return alarms.slice().sort((x,y)=>(y.pin?1:0)-(x.pin?1:0))}
-function addAlarm(){const d=new Date(),a={id:uid(),t:(d.getHours()*3600+d.getMinutes()*60+600)%86400,label:"",on:true};alarms.push(a);sel.al=a.id;save();show("al")}
-function drawAlarm(){
-  const box=$("#aList"),a=A();
-  if(!a){box.innerHTML='<div class="empty">No alarms yet. Add one to get started.</div>';return}
+let alarms=[];
+try{alarms=JSON.parse(localStorage.getItem("alarms")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("alarms",JSON.stringify(alarms.map(a=>({t:a.t,label:a.label,on:a.on,pin:!!a.pin}))))}catch(e){}};
+const tStr=t=>pad(Math.floor(t/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60);
+const parseT=v=>{const p=v.split(":").map(Number);return (p[0]||0)*3600+(p[1]||0)*60+(p[2]||0)};
+function drawAlarms(){
+  const box=$("#aList");
+  if(!alarms.length){box.innerHTML='<div class="empty">No alarms yet. Add one to get started.</div>';return}
   box.innerHTML="";
-  const el=document.createElement("div");el.className="alarm"+(a.on?"":" off")+(a.pin?" pinned":"");
-  el.innerHTML=`<div class="ahead">
-    <span class="at" title="Hours, minutes, seconds"><input type="number" aria-label="Hour">:<input type="number" min="0" max="59" aria-label="Minute">:<input type="number" min="0" max="59" aria-label="Second"><select class="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></span>
-    <label class="tog"><input type="checkbox" aria-label="Alarm on or off"><i></i><b>${a.on?"On":"Off"}</b></label>
-    <button class="pin${a.pin?" on":""}">${a.pin?"Pinned":"Pin"}</button><button class="d del">Delete</button></div>
-    <div class="adj"><span>Shift this alarm</span>
-    <select class="src"><option value="c">Custom amount</option><option value="t">Selected timer’s time left</option><option value="s">Selected stopwatch’s time</option></select>
-    <input type="number" class="num" min="0" value="1" aria-label="Amount">
-    <select class="unit"><option value="s">seconds</option><option value="m" selected>minutes</option><option value="h">hours</option></select>
-    <button class="plus">Add</button><button class="minus">Subtract</button></div>`;
-  const [hI,mI,sI,chk]=el.querySelectorAll(".ahead input");
-  const ap=el.querySelector(".ap");
-  chk.checked=a.on;
-  hI.min=H12?1:0;hI.max=H12?12:23;ap.style.display=H12?"":"none";
-  const setT=()=>{let h=Math.floor(a.t/3600);if(H12){ap.value=h>=12?"PM":"AM";h=h%12||12}hI.value=pad(h);mI.value=pad(Math.floor(a.t%3600/60));sI.value=pad(a.t%60)};setT();
-  const changed=()=>{a.fired=null;setT();save();aSubs()};
-  [hI,mI,sI,ap].forEach(i=>i.onchange=()=>{let h=+hI.value||0;if(H12)h=Math.min(12,Math.max(1,h))%12+(ap.value==="PM"?12:0);else h=Math.min(23,Math.max(0,h));a.t=h*3600+Math.min(59,Math.max(0,+mI.value||0))*60+Math.min(59,Math.max(0,+sI.value||0));changed()});
-  chk.onchange=()=>{a.on=chk.checked;a.fired=null;save();show("al")};
-  el.querySelector(".del").onclick=()=>{if(!confirm("Delete this alarm?"))return;alarms.splice(alarms.indexOf(a),1);save();show("al")};
-  el.querySelector(".pin").onclick=()=>{const was=a.pin;alarms.forEach(x=>x.pin=false);a.pin=!was;sel.al=a.id;save();show("al")};
-  const src=el.querySelector(".src"),num=el.querySelector(".num"),unit=el.querySelector(".unit");
-  src.onchange=()=>{num.disabled=unit.disabled=src.value!=="c"};
-  const shift=sign=>{
-    const sec=src.value==="t"?Math.round(tLeft()/1000):src.value==="s"?Math.round(sNow()/1000):Math.round((+num.value||0)*UNIT[unit.value]/1000);
-    sel.al=a.id;a.t=(((a.t+sign*sec)%86400)+86400)%86400;changed();
-  };
-  el.querySelector(".plus").onclick=()=>shift(1);
-  el.querySelector(".minus").onclick=()=>shift(-1);
-  box.appendChild(el);
+  alarms.slice().sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||x.t-y.t).forEach(a=>{
+    const el=document.createElement("div");el.className="alarm"+(a.on?"":" off");a.el=el;el.classList.toggle("pinned",!!a.pin);
+    el.innerHTML=`<div class="ahead">
+      <span class="at" title="Hours, minutes, seconds"><input type="number" aria-label="Hour">:<input type="number" min="0" max="59" aria-label="Minute">:<input type="number" min="0" max="59" aria-label="Second"><select class="ap" aria-label="AM or PM"><option>AM</option><option>PM</option></select></span>
+      <input type="text" placeholder="Label" value="${(a.label||"").replace(/"/g,"&quot;")}">
+      <label class="tog"><input type="checkbox" ${a.on?"checked":""} aria-label="Alarm on or off"><i></i><b>${a.on?"On":"Off"}</b></label>
+      <button class="pin${a.pin?" on":""}">${a.pin?"Pinned":"Pin"}</button><button class="d del">Delete</button></div>
+      <div class="adj"><span>Shift this alarm</span>
+      <select class="src"><option value="c">Custom amount</option><option value="t">Timer time left</option><option value="s">Stopwatch time ran</option></select>
+      <span style="display:none"></span>
+      <input type="number" class="num" min="0" value="1" aria-label="Amount">
+      <select class="unit"><option value="s">seconds</option><option value="m" selected>minutes</option><option value="h">hours</option></select>
+      <button class="plus">Add</button><button class="minus">Subtract</button></div>`;
+    const [hI,mI,sI,label,chk]=el.querySelectorAll(".ahead input");
+    const ap=el.querySelector(".ap");
+    hI.min=H12?1:0;hI.max=H12?12:23;ap.style.display=H12?"":"none";
+    const setT=()=>{let h=Math.floor(a.t/3600);if(H12){ap.value=h>=12?"PM":"AM";h=h%12||12}hI.value=pad(h);mI.value=pad(Math.floor(a.t%3600/60));sI.value=pad(a.t%60)};setT();
+    const rd=()=>{let h=+hI.value||0;if(H12)h=Math.min(12,Math.max(1,h))%12+(ap.value==="PM"?12:0);else h=Math.min(23,Math.max(0,h));a.t=h*3600+Math.min(59,Math.max(0,+mI.value||0))*60+Math.min(59,Math.max(0,+sI.value||0));a.fired=null;save()};
+    [hI,mI,sI,ap].forEach(i=>i.onchange=()=>{rd();setT()});
+    label.oninput=()=>{a.label=label.value;save()};
+    chk.onchange=()=>{a.on=chk.checked;a.fired=null;el.classList.toggle("off",!a.on);el.querySelector(".tog b").textContent=a.on?"On":"Off";save()};
+    el.querySelector(".del").onclick=()=>{alarms.splice(alarms.indexOf(a),1);save();drawAlarms()};
+    el.querySelector(".pin").onclick=()=>{const was=a.pin;alarms.forEach(x=>x.pin=false);a.pin=!was;save();drawAlarms()};
+    const src=el.querySelector(".src"),num=el.querySelector(".num"),unit=el.querySelector(".unit");
+    src.onchange=()=>{num.disabled=unit.disabled=src.value!=="c"};
+    const shift=sign=>{
+      const sec=src.value==="t"?Math.round(tLeft()/1000):src.value==="s"?Math.round(sNow()/1000):Math.round((+num.value||0)*UNIT[unit.value]/1000);
+      a.t=(((a.t+sign*sec)%86400)+86400)%86400;a.fired=null;setT();save();resort();
+    };
+    el.querySelector(".plus").onclick=()=>shift(1);
+    el.querySelector(".minus").onclick=()=>shift(-1);
+    box.appendChild(el);
+  });
 }
-if(!sel.al&&alarms.length)sel.al=sorted()[0].id;
 $("#fmt").value=H12?"12":"24";
-$("#fmt").onchange=()=>{H12=$("#fmt").value==="12";try{localStorage.setItem("fmt",H12?"12":"24")}catch(e){}show("al")};
+$("#fmt").onchange=()=>{H12=$("#fmt").value==="12";try{localStorage.setItem("fmt",H12?"12":"24")}catch(e){}drawAlarms()};
+$("#aAdd").onclick=()=>{const d=new Date();alarms.push({t:(d.getHours()*3600+d.getMinutes()*60+600)%86400,label:"",on:true});save();drawAlarms()};
+function resort(){const box=$("#aList");alarms.slice().sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||x.t-y.t).forEach(a=>a.el&&box.appendChild(a.el))}
 function checkAlarms(){
   const d=new Date(),secs=d.getHours()*3600+d.getMinutes()*60+d.getSeconds(),key=d.toDateString();
   alarms.forEach(a=>{
-    if(a.on&&a.fired!==key&&secs>=a.t&&secs-a.t<5){a.fired=key;save();ring(a.label?"Alarm: "+a.label:"Alarm "+fmtT(a.t))}
+    if(a.on&&a.fired!==key&&secs>=a.t&&secs-a.t<5){a.fired=key;ring(a.label?"Alarm: "+a.label:"Alarm "+fmtT(a.t))}
   });
 }
 
 /* ---------- tick ---------- */
 setInterval(()=>{
-  timers.forEach(t=>{if(t.running&&tLeft(t)<=0){t.running=false;t.rem=0;t.done=true;save();tSubs();ring((t.name||"Timer")+" finished")}});
+  if(T.running&&tLeft()<=0){T.running=false;T.rem=0;T.done=true;ring("Timer finished")}
   tDraw();sDraw();checkAlarms();
 },100);
-["timer","sw","al"].forEach(show);
+tSetFromInputs();drawAlarms();sDraw();
 
 /* ---------- PWA Service Worker Registration ---------- */
 if ("serviceWorker" in navigator) {
